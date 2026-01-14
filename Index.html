@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Customer Service System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        /* Login Container */
+        #loginContainer {
+            display: block;
+        }
+
+        .login-card {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .login-header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+        }
+
+        .login-header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .auth-tab.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: #2563eb;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            background: #1e40af;
+        }
+
+        .btn-success {
+            background: #10b981;
+        }
+
+        .btn-success:hover {
+            background: #0da271;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+        }
+
+        .btn-info {
+            background: #3b82f6;
+        }
+
+        .btn-info:hover {
+            background: #2563eb;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #dc2626;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        /* App Container */
+        #appContainer {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #1e293b;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fff;
+        }
+
+        .sidebar-header h2 {
+            color: white;
+            margin: 0;
+            font-size: 18px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: #334155;
+            color: white;
+        }
+
+        .nav-item.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .nav-item i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .top-bar h1 {
+            font-size: 24px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 70%;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .content-area {
+            padding: 20px;
+        }
+
+        /* Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #2563eb;
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-container .form-group {
+            margin-bottom: 0;
+        }
+
+        .filter-container .form-control {
+            width: auto;
+            min-width: 150px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f9fafb;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee; color: #dc2626; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .badge-primary { background: #e0e7ff; color: #3730a3; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: none;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        /* File Upload */
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .file-upload input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-upload-label {
+            display: block;
+            padding: 12px 15px;
+            border: 1px dashed #ddd;
+            border-radius: 5px;
+            text-align: center;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .file-upload-label:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .file-preview {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .file-preview img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 5px;
+        }
+
+        /* Material List */
+        .material-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .material-item input {
+            flex: 1;
+        }
+
+        .material-item button {
+            width: auto;
+            padding: 8px 12px;
+        }
+
+        /* QR Code Display */
+        .qr-display {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px dashed #ddd;
+            border-radius: 5px;
+        }
+
+        .qr-display img {
+            max-width: 200px;
+            max-height: 200px;
+            border: 1px solid #eee;
+        }
+
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            display: none;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-container .form-control {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Login Container -->
+    <div class="container" id="loginContainer">
+        <div class="login-header">
+            <!-- FIXED: Issue 2 - Changed ID to 'headerBusinessName' to prevent ID collision with Settings Form -->
+            <h1 id="headerBusinessName">IT Customer Service System</h1>
+            <p>Professional Support Ticket Management</p>
+        </div>
+
+        <div class="login-card">
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="showTab('login')">User Login</button>
+                <button class="auth-tab" onclick="showTab('register')">Register</button>
+                <button class="auth-tab" onclick="showTab('admin')">Admin Login</button>
+            </div>
+
+            <!-- Login Tab -->
+            <div id="loginTab" class="tab-content active">
+                <div class="error-message" id="loginError"></div>
+                <div class="success-message" id="loginSuccess"></div>
+                <form id="loginForm" onsubmit="event.preventDefault(); loginUser();">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" class="form-control" id="username" placeholder="Enter username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" class="form-control" id="password" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="btn" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+            </div>
+
+            <!-- Register Tab -->
+            <div id="registerTab" class="tab-content">
+                <div class="error-message" id="registerError"></div>
+                <div class="success-message" id="registerSuccess"></div>
+                <form id="registerForm" onsubmit="event.preventDefault(); registerUser();">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" class="form-control" id="regName" placeholder="Enter full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-control" id="regEmail" placeholder="Enter email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" class="form-control" id="regUsername" placeholder="Choose username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" class="form-control" id="regPassword" placeholder="Choose password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" class="form-control" id="regPhone" placeholder="Enter phone number">
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" class="form-control" id="regLocation" placeholder="Enter your location">
+                    </div>
+                    <button type="submit" class="btn btn-success" id="registerBtn">
+                        <i class="fas fa-user-plus"></i> Register
+                    </button>
+                </form>
+            </div>
+
+            <!-- Admin Tab -->
+            <div id="adminTab" class="tab-content">
+                <div class="error-message" id="adminError"></div>
+                <div class="success-message" id="adminSuccess"></div>
+                <form id="adminForm" onsubmit="event.preventDefault(); adminLogin();">
+                    <div class="form-group">
+                        <label>Admin Username</label>
+                        <input type="text" class="form-control" id="adminUsername" placeholder="Enter admin username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" class="form-control" id="adminPassword" placeholder="Enter admin password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Security PIN</label>
+                        <input type="password" class="form-control" id="adminPin" placeholder="Enter security PIN" required>
+                    </div>
+                    <button type="submit" class="btn btn-danger" id="adminBtn">
+                        <i class="fas fa-lock"></i> Admin Login
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Container -->
+    <div class="container" id="appContainer" style="max-height: 90vh;">
+        <div style="display: flex; height: 90vh;">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <img id="sidebarLogo" class="sidebar-logo" src="https://picsum.photos/seed/businesslogo/60/60.jpg" alt="Business Logo">
+                    <h2 id="sidebarBusinessName">CSS-IT</h2>
+                    <small>Customer Service System</small>
+                </div>
+
+                <nav>
+                    <div class="nav-item active" onclick="loadPage('dashboard')">
+                        <i class="fas fa-dashboard"></i> Dashboard
+                    </div>
+
+                    <!-- User Menu -->
+                    <div id="userMenu" style="display: none;">
+                        <div class="nav-item" onclick="loadPage('myTickets')">
+                            <i class="fas fa-ticket-alt"></i> My Tickets
+                        </div>
+                        <div class="nav-item" onclick="loadPage('createTicket')">
+                            <i class="fas fa-plus-circle"></i> Create Ticket
+                        </div>
+                        <div class="nav-item" onclick="loadPage('paymentInfo')">
+                            <i class="fas fa-credit-card"></i> Payment Information
+                        </div>
+                    </div>
+
+                    <!-- Admin Menu -->
+                    <div id="adminMenu" style="display: none;">
+                        <div class="nav-item" onclick="loadPage('allTickets')">
+                            <i class="fas fa-tasks"></i> All Tickets
+                        </div>
+                        <div class="nav-item" onclick="loadPage('ticketActions')">
+                            <i class="fas fa-tools"></i> Action on Ticket
+                        </div>
+                        <div class="nav-item" onclick="loadPage('products')">
+                            <i class="fas fa-box"></i> Products
+                        </div>
+                        <div class="nav-item" onclick="loadPage('reports')">
+                            <i class="fas fa-chart-bar"></i> Reports
+                        </div>
+                        <div class="nav-item" onclick="loadPage('settings')">
+                            <i class="fas fa-cog"></i> Settings
+                        </div>
+                    </div>
+
+                    <div class="nav-item" onclick="logout()" style="margin-top: 20px;">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content" style="flex: 1; overflow-y: auto;">
+                <!-- Top Bar -->
+                <div class="top-bar">
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <div class="user-info">
+                        <span id="userName">User</span>
+                        <div class="user-avatar" id="userAvatar">U</div>
+                    </div>
+                </div>
+
+                <!-- Content Area -->
+                <div class="content-area" id="contentArea">
+                    <div style="text-align: center; padding: 50px;">
+                        <h2>Welcome to IT Customer Service System</h2>
+                        <p style="color: #666; margin-top: 10px;">Select an option from the sidebar menu</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Details Modal -->
+    <div id="ticketModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Ticket Details</h2>
+                <span class="close" onclick="closeModal('ticketModal')">&times;</span>
+            </div>
+            <div id="modalContent">
+                <!-- Content will be loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Form Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="productModalTitle">Add New Product</h2>
+                <span class="close" onclick="closeModal('productModal')">&times;</span>
+            </div>
+            <div id="productModalContent">
+                <form id="productForm">
+                    <div class="form-group">
+                        <label>Product Name</label>
+                        <input type="text" class="form-control" id="productName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Product Code</label>
+                        <input type="text" class="form-control" id="productCode" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <input type="text" class="form-control" id="productCategory" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Rate</label>
+                        <input type="number" class="form-control" id="productRate" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Version</label>
+                        <input type="text" class="form-control" id="productVersion" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Support Team</label>
+                        <input type="text" class="form-control" id="productSupportTeam" required>
+                    </div>
+                    <div class="form-group">
+                        <label>SLA (hours)</label>
+                        <input type="number" class="form-control" id="productSLA" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Sales Person</label>
+                        <input type="text" class="form-control" id="productSalesPerson" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Documentation URL</label>
+                        <input type="text" class="form-control" id="productDocURL">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select class="form-control" id="productStatus" required>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn btn-success" onclick="saveProduct()">Save Product</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('productModal')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Material List Modal -->
+    <div id="materialModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="materialModalTitle">Material List for Ticket</h2>
+                <span class="close" onclick="closeModal('materialModal')">&times;</span>
+            </div>
+            <div id="materialModalContent">
+                <form id="materialForm">
+                    <div id="materialList">
+                        <div class="material-item">
+                            <input type="text" class="form-control" placeholder="Item Name" required>
+                            <input type="number" class="form-control" placeholder="Quantity" min="1" required>
+                            <input type="number" class="form-control" placeholder="Amount (₹)" min="0" step="0.01" required>
+                            <input type="text" class="form-control" placeholder="Remark">
+                            <button type="button" class="btn btn-danger" onclick="removeMaterialItem(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div style="margin: 15px 0;">
+                        <button type="button" class="btn btn-secondary" onclick="addMaterialItem()">
+                            <i class="fas fa-plus"></i> Add Material
+                        </button>
+                    </div>
+                    <div style="margin: 15px 0; text-align: right;">
+                        <strong>Total Amount: ₹<span id="totalAmount">0.00</span></strong>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn btn-success" onclick="saveMaterialList()">Save Material List</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('materialModal')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let currentPage = 'dashboard';
+        let currentTicketId = null;
+        let businessConfig = {};
+        let uploadedLogoFile = null;
+        let uploadedQrFile = null;
+        let uploadedLogoUrl = '';
+        let uploadedQrUrl = '';
+        let productsData = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('App initialized');
+            loadBusinessConfig();
+
+            // Test connection
+            testAppConnection();
+        });
+
+        // Tab switching
+        function showTab(tabName) {
+            // Hide all tabs
+            document.getElementById('loginTab').classList.remove('active');
+            document.getElementById('registerTab').classList.remove('active');
+            document.getElementById('adminTab').classList.remove('active');
+
+            // Remove active class from all tabs
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').classList.add('active');
+
+            // Set active tab
+            document.querySelector(`.auth-tab[onclick*="${tabName}"]`).classList.add('active');
+
+            // Clear all messages
+            document.querySelectorAll('.error-message, .success-message').forEach(el => {
+                el.style.display = 'none';
+                el.textContent = '';
+            });
+        }
+
+        // Login functions
+        function loginUser() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showError('loginError', 'Please enter username and password');
+                return;
+            }
+
+            showLoading();
+
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    hideLoading();
+
+                    if (response.success) {
+                        currentUser = response.user;
+                        showSuccess('loginSuccess', 'Login successful! Welcome, ' + currentUser.name);
+                        setTimeout(() => {
+                            showApp();
+                            loadPage('dashboard');
+                        }, 1000);
+                    } else {
+                        showError('loginError', response.error);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    hideLoading();
+                    showError('loginError', 'Login failed: ' + error.message);
+                    console.error('Login error:', error);
+                })
+                .login(username, password);
+        }
+
+        function registerUser() {
+            const userData = {
+                username: document.getElementById('regUsername').value,
+                password: document.getElementById('regPassword').value,
+                email: document.getElementById('regEmail').value,
+                fullName: document.getElementById('regName').value,
+                phone: document.getElementById('regPhone').value,
+                location: document.getElementById('regLocation').value
+            };
+
+            if (!userData.username || !userData.password || !userData.email || !userData.fullName) {
+                showError('registerError', 'Please fill all required fields');
+                return;
+            }
+
+            showLoading();
+
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    hideLoading();
+
+                    if (response.success) {
+                        showSuccess('registerSuccess', 'Registration successful! Please login.');
+                        setTimeout(() => {
+                            showTab('login');
+                            document.getElementById('registerForm').reset();
+                        }, 1500);
+                    } else {
+                        showError('registerError', response.error);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    hideLoading();
+                    showError('registerError', 'Registration failed: ' + error.message);
+                    console.error('Registration error:', error);
+                })
+                .register(userData);
+        }
+
+        function adminLogin() {
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            const pin = document.getElementById('adminPin').value;
+
+            if (!username || !password || !pin) {
+                showError('adminError', 'Please fill all fields');
+                return;
+            }
+
+            showLoading();
+
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    hideLoading();
+
+                    if (response.success) {
+                        currentUser = response.user;
+                        showSuccess('adminSuccess', 'Admin login successful!');
+                        setTimeout(() => {
+                            showApp();
+                            loadPage('dashboard');
+                        }, 1000);
+                    } else {
+                        showError('adminError', response.error);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    hideLoading();
+                    showError('adminError', 'Admin login failed: ' + error.message);
+                    console.error('Admin login error:', error);
+                })
+                .login(username, password, pin);
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                showLoading();
+
+                google.script.run
+                    .withSuccessHandler(function(response) {
+                        hideLoading();
+                        currentUser = null;
+                        hideApp();
+                        showTab('login');
+                        showSuccess('loginSuccess', 'Logged out successfully');
+                    })
+                    .withFailureHandler(function(error) {
+                        hideLoading();
+                        console.error('Logout error:', error);
+                    })
+                    .logout();
+            }
+        }
+
+        // App navigation
+        function showApp() {
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+
+            // Update user info
+            if (currentUser) {
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+
+                // Show appropriate menu based on role
+                const userMenu = document.getElementById('userMenu');
+                const adminMenu = document.getElementById('adminMenu');
+
+                if (currentUser.isAdmin) {
+                    // Show admin menu
+                    userMenu.style.display = 'none';
+                    adminMenu.style.display = 'block';
+                } else {
+                    // Show user menu
+                    userMenu.style.display = 'block';
+                    adminMenu.style.display = 'none';
+                }
+            }
+        }
+
+        function hideApp() {
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('loginContainer').style.display = 'block';
+        }
+
+        // Page loading
+        function loadPage(page) {
+            currentPage = page;
+
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Update page title
+            document.getElementById('pageTitle').textContent =
+                page.charAt(0).toUpperCase() + page.slice(1).replace(/([A-Z])/g, ' $1');
+
+            // Load page content
+            switch(page) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'myTickets':
+                    loadMyTickets();
+                    break;
+                case 'createTicket':
+                    loadCreateTicket();
+                    break;
+                case 'allTickets':
+                    loadAllTickets();
+                    break;
+                case 'ticketActions':
+                    loadTicketActions();
+                    break;
+                case 'products':
+                    loadProducts();
+                    break;
+                case 'reports':
+                    loadReports();
+                    break;
+                case 'settings':
+                    loadSettings();
+                    break;
+                case 'paymentInfo':
+                    loadPaymentInfo();
+                    break;
+            }
+        }
+
+        function loadDashboard() {
+            const content = `
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Tickets</h3>
+                        <div class="stat-value" id="totalTickets">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Open Tickets</h3>
+                        <div class="stat-value" id="openTickets">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Closed Tickets</h3>
+                        <div class="stat-value" id="closedTickets">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Products</h3>
+                        <div class="stat-value" id="totalProducts">0</div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Recent Activity</h3>
+                    </div>
+                    <div id="recentActivity">
+                        <p style="padding: 20px; text-align: center; color: #666;">Loading recent activity...</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = content;
+
+            // Load dashboard data
+            // FIX: Pass currentUser.userId and currentUser.isAdmin to server
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    if (response.success) {
+                        document.getElementById('totalTickets').textContent = response.totalTickets;
+                        document.getElementById('openTickets').textContent = response.openTickets;
+                        document.getElementById('closedTickets').textContent = response.closedTickets;
+                        document.getElementById('totalProducts').textContent = response.totalProducts;
+                    }
+                })
+                .getDashboardStats(currentUser.userId, currentUser.isAdmin);
+
+            // Load recent tickets
+            loadRecentTickets();
+        }
+
+        function loadRecentTickets() {
+            if (!currentUser) return;
+
+            google.script.run
+                .withSuccessHandler(function(tickets) {
+                    const container = document.getElementById('recentActivity');
+                    if (!container) return;
+
+                    if (tickets.length === 0) {
+                        container.innerHTML = '<p style="padding: 20px; text-align: center; color: #666;">No recent tickets found.</p>';
+                        return;
+                    }
+
+                    const recentTickets = tickets.slice(0, 5);
+                    let html = '<table>';
+                    html += '<tr><th>Ticket ID</th><th>Subject</th><th>Status</th><th>Created</th></tr>';
+
+                    recentTickets.forEach(ticket => {
+                        const statusClass = getStatusClass(ticket.status);
+                        html += `
+                            <tr>
+                                <td><strong>${ticket.ticketId}</strong></td>
+                                <td>${ticket.subject}</td>
+                                <td><span class="badge ${statusClass}">${ticket.status}</span></td>
+                                <td>${formatDate(ticket.createdDate)}</td>
+                            </tr>
+                        `;
+                    });
+
+                    html += '</table>';
+                    container.innerHTML = html;
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Error loading tickets:', error);
+                })
+                .getUserTickets(currentUser.userId);
+        }
+
+        function loadMyTickets() {
+            const content = `
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>My Tickets</h3>
+                        <button class="btn" onclick="loadPage('createTicket')" style="width: auto;">
+                            <i class="fas fa-plus"></i> New Ticket
+                        </button>
+                    </div>
+                    <div id="myTicketsTable">
+                        <p style="padding: 20px; text-align: center; color: #666;">Loading tickets...</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = content;
+
+            google.script.run
+                .withSuccessHandler(function(tickets) {
+                    const container = document.getElementById('myTicketsTable');
+                    if (!container) return;
+
+                    if (tickets.length === 0) {
+                        container.innerHTML = `
+                            <div style="padding: 40px; text-align: center;">
+                                <p style="color: #666; margin-bottom: 20px;">No tickets found. Create your first ticket!</p>
+                                <button class="btn" onclick="loadPage('createTicket')" style="width: auto;">Create Ticket</button>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    let html = '<table>';
+                    html += '<tr><th>Ticket ID</th><th>Subject</th><th>Priority</th><th>Status</th><th>Created</th><th>Actions</th></tr>';
+
+                    tickets.forEach(ticket => {
+                        const priorityClass = getPriorityClass(ticket.priority);
+                        const statusClass = getStatusClass(ticket.status);
+
+                        html += `
+                            <tr>
+                                <td><strong>${ticket.ticketId}</strong></td>
+                                <td>${ticket.subject}</td>
+                                <td><span class="badge ${priorityClass}">${ticket.priority}</span></td>
+                                <td><span class="badge ${statusClass}">${ticket.status}</span></td>
+                                <td>${formatDate(ticket.createdDate)}</td>
+                                <td>
+                                    <button class="btn btn-info" style="padding: 5px 10px; font-size: 12px; width: auto; margin-right: 5px;" onclick="showTicketDetails('${ticket.ticketId}')">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                    <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px; width: auto;" onclick="userDeleteTicket('${ticket.ticketId}')">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+
+                    html += '</table>';
+                    container.innerHTML = html;
+                })
+                .withFailureHandler(function(error) {
+                    const container = document.getElementById('myTicketsTable');
+                    if(container) container.innerHTML = `<p style="padding: 20px; text-align: center; color: red;">Error loading tickets: ${error.message}</p>`;
+                })
+                .getUserTickets(currentUser.userId);
+        }
+
+        // Helper function for user to delete ticket
+        function userDeleteTicket(ticketId) {
+            if (confirm('Are you sure you want to delete this ticket? This action cannot be undone.')) {
+                showLoading();
+
+                google.script.run
+                    .withSuccessHandler(function(response) {
+                        hideLoading();
+
+                        if (response.success) {
+                            alert('Ticket deleted successfully!');
+                            loadMyTickets();
+                        } else {
+                            alert('Error: ' + response.error);
+                        }
+                    })
+                    .withFailureHandler(function(error) {
+                        hideLoading();
+                        alert('Failed to delete ticket: ' + error.message);
+                    })
+                    .deleteTicket(ticketId, currentUser.userId);
+            }
+        }
+
+        function loadCreateTicket() {
+            const content = `
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Create New Ticket</h3>
+                    </div>
+                    <div style="padding: 20px;">
+                        <form id="ticketForm">
+                            <div class="form-group">
+                                <label>Product</label>
+                                <select class="form-control" id="ticketProduct" required onchange="updateProductRate()">
+                                    <option value="">Select Product</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Rate</label>
+                                <input type="number" class="form-control" id="ticketRate" readonly placeholder="Product rate will appear here">
+                            </div>
+                            <div class="form-group">
+                                <label>Subject</label>
+                                <input type="text" class="form-control" id="ticketSubject" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea class="form-control" id="ticketDescription" required rows="5"></textarea>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                                <div class="form-group">
+                                    <label>Priority</label>
+                                    <select class="form-control" id="ticketPriority" required>
+                                        <option value="Low">Low</option>
+                                        <option value="Medium" selected>Medium</option>
+                                        <option value="High">High</option>
+                                        <option value="Critical">Critical</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Category</label>
+                                    <select class="form-control" id="ticketCategory" required>
+                                        <option value="">Select Category</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                                <div class="form-group">
+                                    <label>Suitable Date</label>
+                                    <input type="date" class="form-control" id="ticketDate" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Suitable Time</label>
+                                    <input type="time" class="form-control" id="ticketTime" required>
+                                </div>
+                            </div>
+                            <button type="button" class="btn" onclick="createNewTicket()">
+                                <i class="fas fa-paper-plane"></i> Create Ticket
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = content;
+
+            // Set default date and time to current
+            const now = new Date();
+            document.getElementById('ticketDate').value = now.toISOString().split('T')[0];
+            document.getElementById('ticketTime').value = now.toTimeString().split(' ')[0].substring(0, 5);
+
+            // Load products
+            google.script.run
+                .withSuccessHandler(function(products) {
+                    productsData = products; // Store products data globally
+                    const select = document.getElementById('ticketProduct');
+                    select.innerHTML = '<option value="">Select Product</option>';
+
+                    products.forEach(product => {
+                        const option = document.createElement('option');
+                        option.value = product.productId;
+                        option.textContent = `${product.productName} (${product.productCode})`;
+                        // Store product data in dataset attributes
+                        option.dataset.rate = product.rate || 0;
+                        option.dataset.category = product.category || '';
+                        select.appendChild(option);
+                    });
+                })
+                .getAllProducts();
+
+            // Load categories from Categories sheet
+            google.script.run
+                .withSuccessHandler(function(categories) {
+                    const select = document.getElementById('ticketCategory');
+                    select.innerHTML = '<option value="">Select Category</option>';
+
+                    // Remove duplicates
+                    const uniqueCategories = [...new Set(categories)];
+
+                    uniqueCategories.forEach(category => {
+                        if (category) { // Skip empty values
+                            const option = document.createElement('option');
+                            option.value = category;
+                            option.textContent = category;
+                            select.appendChild(option);
+                        }
+                    });
+                })
+                .getTicketCategories();
+        }
+
+        function updateProductRate() {
+            const select = document.getElementById('ticketProduct');
+            const selectedOption = select.options[select.selectedIndex];
+
+            // Update rate field
+            const rate = selectedOption.dataset.rate || 0;
+            document.getElementById('ticketRate').value = rate;
+
+            // Update category field
+            const category = selectedOption.dataset.category || '';
+            const categorySelect = document.getElementById('ticketCategory');
+
+            // If category is provided and exists in the options, select it
+            if (category) {
+                for (let i = 0; i < categorySelect.options.length; i++) {
+                    if (categorySelect.options[i].value === category) {
+                        categorySelect.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
+        }
+
+        function createNewTicket() {
+            // Ensure this matches the variable name used globally
+            if (!currentUser || !currentUser.userId) {
+                alert('User session lost. Please login again.');
+                window.location.reload();
+                return;
+            }
+
+            const ticketData = {
+                userId: currentUser.userId, // This line is critical
+                productId: document.getElementById('ticketProduct').value,
+                rate: document.getElementById('ticketRate').value,
+                subject: document.getElementById('ticketSubject').value,
+                description: document.getElementById('ticketDescription').value,
+                priority: document.getElementById('ticketPriority').value,
+                category: document.getElementById('ticketCategory').value,
+                suitableDate: document.getElementById('ticketDate').value,
+                suitableTime: document.getElementById('ticketTime').value
+            };
+
+            if (!ticketData.productId || !ticketData.subject || !ticketData.description || !ticketData.category) {
+                alert('Please fill all required fields');
+                return;
+            }
+
+            showLoading();
+
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    hideLoading();
+
+                    if (response.success) {
+                        alert('Ticket created successfully! Ticket ID: ' + response.ticketId);
+                        document.getElementById('ticketForm').reset();
+                        loadPage('myTickets');
+                    } else {
+                        alert('Error: ' + response.error);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    hideLoading();
+                    alert('Failed to create ticket: ' + error.message);
+                })
+                .createTicket(ticketData);
+        }
+
+        // Function to load all tickets for admin view
+        function loadAllTickets() {
+            const content = `
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>All Tickets</h3>
+                        <div class="filter-container">
+                            <div class="form-group">
+                                <input type="date" class="form-control" id="filterStartDate" placeholder="Start Date">
+                            </div>
+                            <div class="form-group">
+                                <input type="date" class="form-control" id="filterEndDate" placeholder="End Date">
+                            </div>
+                            <div class="form-group">
+                                <select class="form-control" id="filterStatus">
+                                    <option value="">All Status</option>
+                                    <option value="Open">Open</option>
+                                    <option value="In Process">In Process</option>
+                                    <option value="Closed">Closed</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-info" onclick="applyTicketFilters()" style="width: auto;">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                            <button class="btn btn-secondary" onclick="clearTicketFilters()" style="width: auto;">
+                                <i class="fas fa-times"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div id="allTicketsTable">
+                        <p style="padding: 20px; text-align: center; color: #666;">Loading tickets...</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = content;
+
+            // Set default date range (last 30 days)
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - 30);
+
+            document.getElementById('filterEndDate').value = endDate.toISOString().split('T')[0];
+            document.getElementById('filterStartDate').value = startDate.toISOString().split('T')[0];
+
+            loadFilteredTickets();
+        }
+
+        function applyTicketFilters() {
+            loadFilteredTickets();
+        }
+
+        function clearTicketFilters() {
+            document.getElementById('filterStartDate').value = '';
+            document.getElementById('filterEndDate').value = '';
+            document.getElementById('filterStatus').value = '';
+            loadFilteredTickets();
+        }
+
+        function loadFilteredTickets() {
+            const startDate = document.getElementById('filterStartDate').value;
+            const endDate = document.getElementById('filterEndDate').value;
+            const status = document.getElementById('filterStatus').value;
+
+            showLoading();
+
+            google.script.run
+                .withSuccessHandler(function(tickets) {
+                    hideLoading();
+
+                    const container = document.getElementById('allTicketsTable');
+                    if (!container) return;
+
+                    if (tickets.length === 0) {
+                        container.innerHTML = '<p style="padding: 20px; text-align: center; color: #666;">No tickets found matching the criteria.</p>';
+                        return;
+                    }
+
+                    let html = '<table>';
+                    html += '<tr><th>Ticket ID</th><th>User</th><th>Subject</th><th>Priority</th><th>Status</th><th>Created</th><th>Actions</th></tr>';
+
+                    tickets.forEach(ticket => {
+                        const priorityClass = getPriorityClass(ticket.priority);
+                        const statusClass = getStatusClass(ticket.status);
+
+                        // Note the onclick event on the row and the button
+                        html += `
+                            <tr onclick="showTicketDetails('${ticket.ticketId}')" style="cursor: pointer;">
+                                <td><strong>${ticket.ticketId}</strong></td>
+                                <td>${ticket.userId}</td>
+                                <td>${ticket.subject}</td>
+                                <td><span class="badge ${priorityClass}">${ticket.priority}</span></td>
+                                <td><span class="badge ${statusClass}">${ticket.status}</span></td>
+                                <td>${formatDate(ticket.createdDate)}</td>
+                                <td onclick="event.stopPropagation();">
+                                    <button class="btn btn-primary" style="padding: 5px 10px; font-size: 12px; width: auto; margin-right: 5px;" onclick="showTicketDetails('${ticket.ticketId}')">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                    <button class="btn btn-success" style="padding: 5px 10px; font-size: 12px; width: auto;" onclick="updateTicketStatus('${ticket.ticketId}')">
+                                        <i class="fas fa-edit"></i> Update
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+
+                    html += '</table>';
+                    container.innerHTML = html;
+                })
+                .withFailureHandler(function(error) {
+                    hideLoading();
+                    console.error('Error loading tickets:', error);
+                })
+                .getFilteredTickets(startDate, endDate, status);
+        }
+
+        function loadTicketActions() {
+            const content = `
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Ticket Material Requirements</h3>
+                    </div>
+                    <div id="ticketActionsTable">
+                        <p style="padding: 20px; text-align: center; color: #666;">Loading tickets...</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = content;
+
+            google.script.run
+                .withSuccessHandler(function(tickets) {
+                    const container = document.getElementById('ticketActionsTable');
+                    if (!container) return;
+
+                    if (tickets.length === 0) {
+                        container.innerHTML = '<p style="padding: 20px; text-align: center; color: #666;">No tickets found.</p>';
+                        return;
+                    }
+
+                    let html = '<table>';
+                    html += '<tr><th>Ticket ID</th><th>Subject</th><th>Status</th><th>Material Status</th><th>Actions</th></tr>';
+
+                    tickets.forEach(ticket => {
+                        const statusClass = getStatusClass(ticket.status);
+                        const materialStatusClass = ticket.hasMaterialRequirements ? 'badge-warning' : 'badge-success';
+                        const materialStatusText = ticket.hasMaterialRequirements ? 'Required' : 'None';
+
+                        // Only show open tickets for material management
+                        if (ticket.status === 'Open' || ticket.status === 'In Process') {
+                            html += `
+                                <tr>
+                                    <td><strong>${ticket.ticketId}</strong></td>
+                                    <td>${ticket.subject}</td>
+                                    <td><span class="badge ${statusClass}">${ticket.status}</span></td>
+                                    <td><span class="badge ${materialStatusClass}">${materialStatusText}</span></td>
+                                    <td>
+                                        <button class="btn btn-primary" style="padding: 5px 10px; font-size: 12px; width: auto;" onclick="manageMaterials('${ticket.ticketId}')">
+                                            <i class="fas fa-tools"></i> Manage Materials
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        }
+                    });
+
+                    html += '</table>';
+                    container.innerHTML = html;
+                })
+                .getAllTicketsWithMaterialStatus();
+        }
+
+        function manageMaterials(ticketId) {
+            currentTicketId = ticketId;
+
+            // Get existing materials for this ticket
+            google.script.run
+                .withSuccessHandler(function(materials) {
+                    // Clear and populate material list
+                    const materialList = document.getElementById('materialList');
+                    materialList.innerHTML = '';
+
+                    if (materials.length === 0) {
+                        addMaterialItem(); // Add one empty item if no materials exist
+                    } else {
+                        materials.forEach(material => {
+                            addMaterialItem(material.itemName, material.quantity, material.amount, material.remark);
+                        });
+                    }
+
+                    calculateTotal();
+
+                    document.getElementById('materialModalTitle').textContent = 'Material List for Ticket: ' + ticketId;
+                    document.getElementById('materialModal').style.display = 'block';
+                })
+                .getTicketMaterials(ticketId);
+        }
+
+        function addMaterialItem(itemName = '', quantity = '', amount = '', remark = '') {
+            const materialList = document.getElementById('materialList');
+
+            const materialItem = document.createElement('div');
+            materialItem.className = 'material-item';
+            materialItem.innerHTML = `
+                <input type="text" class="form-control" placeholder="Item Name" value="${itemName}" required onchange="calculateTotal()">
+                <input type="number" class="form-control" placeholder="Quantity" min="1" value="${quantity}" required onchange="calculateTotal()">
+                <input type="number" class="form-control" placeholder="Amount (₹)" min="0" step="0.01" value="${amount}" required onchange="calculateTotal()">
+                <input type="text" class="form-control" placeholder="Remark" value="${remark}">
+                <button type="button" class="btn btn-danger" onclick="removeMaterialItem(this)">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+
+            materialList.appendChild(materialItem);
+        }
+
+        function removeMaterialItem(button) {
+            const materialItem = button.parentElement;
+            materialItem.remove();
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            const materialItems = document.querySelectorAll('.material-item');
+            let total = 0;
+
+            materialItems.forEach(item => {
+                const quantity = parseFloat(item.children[1].value) || 0;
+                const amount = parseFloat(item.children[2].value) || 0;
+                total += quantity * amount;
+            });
+
+            document.getElementById('totalAmount').textContent = total.toFixed(2);
+        }
+
+        function saveMaterialList() {
+            const materialItems = document.querySelectorAll('.material-item');
+            const materials = [];
+
+            materialItems.forEach(item => {
+                const itemName = item.children[0].value;
+                const quantity = parseFloat(item.children[1].value);
+                const amount = parseFloat(item.children[2].value);
+                const remark = item.children[3].value;
+
+                if (itemName && quantity > 0 && amount >= 0) {
+                    materials.push({
+                        itemName: itemName,
+                        quantity: quantity,
+                        amount: amount,
+                        remark: remark
+                    });
+                }
+            });
+
+            if (materials.length === 0) {
+                alert('Please add at least one material');
+                return;
+            }
+
+            showLoading();
+
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    hideLoading();
+
+                    if (response.success) {
+                        alert('Material list saved successfully!');
+                        closeModal('materialModal');
+                        loadTicketActions();
+                    } else {
+                        alert('Error: ' + response.error);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    hideLoading();
+                    alert('Failed to save material list: ' + error.message);
+                })
+                .saveTicketMaterials(currentTicketId, materials);
+        }
+
+        function showTicketDetails(ticketId) {
+            console.log('showTicketDetails called with:', ticketId);
+            currentTicketId = ticketId;
+
+            // Show loading state
+            showLoading();
+
+            // Get ticket details
+            google.script.run
+                .withSuccessHandler(function(ticket) {
+                    hideLoading();
+                    console.log('Server returned ticket:', ticket);
+
+                    if (!ticket) {
+                        alert('Ticket not found! Ticket ID: ' + ticketId);
+                        return;
+                    }
+
+                    // Get user details
+                    google.script.run
+                        .withSuccessHandler(function(user) {
+                            let content = `
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                                    <div>
+                                        <h3>Ticket Information</h3>
+                                        <p><strong>Ticket ID:</strong> ${ticket.ticketId}</p>
+                                        <p><strong>Subject:</strong> ${ticket.subject || 'N/A'}</p>
+                                        <p><strong>Description:</strong> ${ticket.description || 'N/A'}</p>
+                                        <p><strong>Priority:</strong> <span class="badge ${getPriorityClass(ticket.priority)}">${ticket.priority || 'N/A'}</span></p>
+                                        <p><strong>Status:</strong> <span class="badge ${getStatusClass(ticket.status)}">${ticket.status || 'N/A'}</span></p>
+                                        <p><strong>Category:</strong> ${ticket.category || 'N/A'}</p>
+                                        <p><strong>Rate:</strong> ₹${ticket.rate || 'N/A'}</p>
+                                        <p><strong>Suitable Date:</strong> ${ticket.suitableDate || 'N/A'}</p>
+                                        <p><strong>Suitable Time:</strong> ${ticket.suitableTime || 'N/A'}</p>
+                                        <p><strong>Created Date:</strong> ${formatDate(ticket.createdDate)}</p>
+                                        <p><strong>Updated Date:</strong> ${formatDate(ticket.updatedDate)}</p>
+                                    </div>
+                                    <div>
+                                        <h3>User Information</h3>
+                            `;
+
+                            if (user) {
+                                content += `
+                                    <p><strong>User ID:</strong> ${user.userId || 'N/A'}</p>
+                                    <p><strong>Name:</strong> ${user.fullName || 'N/A'}</p>
+                                    <p><strong>Email:</strong> ${user.email || 'N/A'}</p>
+                                    <p><strong>Phone:</strong> ${user.phone || 'N/A'}</p>
+                                    <p><strong>Location:</strong> ${user.location || 'N/A'}</p>
+                                    <p><strong>Department:</strong> ${user.department || 'N/A'}</p>
+                                `;
+                            } else {
+                                content += `<p>User details not found</p>`;
+                            }
+
+                            content += `
+                                    </div>
+                                </div>
+                                <div style="margin-top: 20px; text-align: center;">
+                                    <button class="btn btn-secondary" onclick="closeModal('ticketModal')" style="width: auto;">
+                                        Close
+                                    </button>
+                                </div>
+                            `;
+
+                            document.getElementById('modalContent').innerHTML = content;
+                            document.getElementById('modalTitle').textContent = 'Ticket Details: ' + ticketId;
+                            document.getElementById('ticketModal').style.display = 'block';
+                        })
+                        .withFailureHandler(function(error) {
+                            hideLoading();
+                            console.error('Error loading user details:', error);
+                            alert('Error loading user details: ' + error.message);
+                        })
+                        .getUserById(ticket.userId);
+                })
+                .withFailureHandler(function(error) {
+                    hideLoading();
+                    alert('Error loading ticket details: ' + error.message);
+                    console.error('Error loading ticket:', error);
+                })
+                .getTicketById(ticketId);
+        }
+
+        function updateTicketStatus(ticketId) {
+            currentTicketId = ticketId;
+
+            // Get current ticket status
+            google.script.run
+                .withSuccessHandler(function(ticket) {
+                    if (!ticket) {
+                        alert('Ticket not found');
+                        return;
+                    }
+
+                    let content = `
+                        <form id="updateStatusForm">
+                            <div class="form-group">
+                                <label>Current Status</label>
+                                <input type="text" class="form-control" value="${ticket.status}" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>New Status</label>
+                                <select class="form-control" id="newStatus" required>
+                                    <option value="">Select Status</option>
+                                    <option value="Open">Open</option>
+                                    <option value="In Process">In Process</option>
+                                    <option value="Closed">Closed</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Remark</label>
+                                <textarea class="form-control" id="statusRemark" rows="4" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="sendEmailNotification"> Send email notification to client
+                                </label>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button type="button" class="btn btn-success" onclick="saveTicketStatus()">Update Status</button>
+                                <button type="button" class="btn btn-secondary" onclick="closeModal('ticketModal')">Cancel</button>
+                            </div>
+                        </form>
+                    `;
+
+                    document.getElementById('modalContent').innerHTML = content;
+                    document.getElementById('modalTitle').textContent = 'Update Ticket Status: ' + ticketId;
+                    document.getElementById('ticketModal').style.display = 'block';
+                })
+                .getTicketById(ticketId);
+        }
+
+        function saveTicketStatus() {
+            const newStatus = document.getElementById('newStatus').value;
+            const remark = document.getElementById('statusRemark').value;
+            const sendEmail = document.getElementById('sendEmailNotification').checked;
+
+            if (!newStatus || !remark) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            showLoading();
+
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    hideLoading();
+
+                    if (response.success) {
+                        alert('Ticket status updated successfully!');
+                        closeModal('ticketModal');
+                        loadAllTickets();
+                    } else {
+                        alert('Error: ' + response.error);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    hideLoading();
+                    alert('Failed to update ticket status: ' + error.message);
+                })
+                .updateTicketStatus(currentTicketId, newStatus, remark, sendEmail);
+        }
+
+        function deleteTicket(ticketId) {
+            if (confirm('Are you sure you want to delete this ticket? This action cannot be undone.')) {
+                showLoading();
+
+                google.script.run
+                    .withSuccessHandler(function(response) {
+                        hideLoading();
+
+                        if (response.success) {
+                            alert('Ticket deleted successfully!');
+                            loadMyTickets();
+                        } else {
+                            alert('Error: ' + response.error);
+                        }
+                    })
+                    .withFailureHandler(function(error) {
+                        hideLoading();
+                        alert('Failed to delete ticket: ' + error.message);
+                    })
+                    .deleteTicket(ticketId, currentUser.userId);
+            }
+        }
+
+        function loadProducts() {
+            const content = `
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>IT Products List</h3>
+                        <button class="btn btn-success" onclick="showProductForm()" style="width: auto;">
+                            <i class="fas fa-plus"></i> Add Product
+                        </button>
+                    </div>
+                    <div id="productsTable">
+                        <p style="padding: 20px; text-align: center; color: #666;">Loading products...</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = content;
+
+            google.script.run
+                .withSuccessHandler(function(products) {
+                    const container = document.getElementById('productsTable');
+                    if (!container) return;
+
+                    if (products.length === 0) {
+                        container.innerHTML = '<p style="padding: 20px; text-align: center; color: #666;">No products found. Add your first product!</p>';
+                        return;
+                    }
+
+                    let html = '<table>';
+                    html += '<tr><th>Product Code</th><th>Product Name</th><th>Category</th><th>Rate</th><th>Version</th><th>SLA</th><th>Status</th><th>Actions</th></tr>';
+
+                    products.forEach(product => {
+                        html += `
+                            <tr>
+                                <td><strong>${product.productCode}</strong></td>
+                                <td>${product.productName}</td>
+                                <td>${product.category}</td>
+                                <td>₹${product.rate || 'N/A'}</td>
+                                <td>${product.version}</td>
+                                <td>${product.sla} hours</td>
+                                <td><span class="badge ${product.status === 'Active' ? 'badge-success' : 'badge-warning'}">${product.status}</span></td>
+                                <td>
+                                    <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px; width: auto;" onclick="deleteProduct('${product.productId}')">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+
+                    html += '</table>';
+                    container.innerHTML = html;
+                })
+                .getAllProducts();
+        }
+
+        function showProductForm() {
+            document.getElementById('productModal').style.display = 'block';
+            document.getElementById('productForm').reset();
+            document.getElementById('productModalTitle').textContent = 'Add New Product';
+        }
+
+        function saveProduct() {
+            const productData = {
+                productName: document.getElementById('productName').value,
+                productCode: document.getElementById('productCode').value,
+                category: document.getElementById('productCategory').value,
+                rate: document.getElementById('productRate').value,
+                version: document.getElementById('productVersion').value,
+                supportTeam: document.getElementById('productSupportTeam').value,
+                sla: document.getElementById('productSLA').value,
+                salesPerson: document.getElementById('productSalesPerson').value,
+                documentationURL: document.getElementById('productDocURL').value,
+                status: document.getElementById('productStatus').value
+            };
+
+            if (!productData.productName || !productData.productCode || !productData.category ||
+                !productData.rate || !productData.version || !productData.supportTeam ||
+                !productData.sla || !productData.salesPerson) {
+                alert('Please fill all required fields');
+                return;
+            }
+
+            showLoading();
+
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    hideLoading();
+
+                    if (response.success) {
+                        alert('Product added successfully!');
+                        closeModal('productModal');
+                        loadProducts();
+                    } else {
+                        alert('Error: ' + response.error);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    hideLoading();
+                    alert('Failed to add product: ' + error.message);
+                })
+                .addProduct(productData);
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('Are you sure you want to delete this product? This action cannot be undone.')) {
+                showLoading();
+
+                google.script.run
+                    .withSuccessHandler(function(response) {
+                        hideLoading();
+
+                        if (response.success) {
+                            alert('Product deleted successfully!');
+                            loadProducts();
+                        } else {
+                            alert('Error: ' + response.error);
+                        }
+                    })
+                    .withFailureHandler(function(error) {
+                        hideLoading();
+                        alert('Failed to delete product: ' + error.message);
+                    })
+                    .deleteProduct(productId);
+            }
+        }
+
+        function loadReports() {
+            const content = `
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Reports</h3>
+                    </div>
+                    <div style="padding: 20px;">
+                        <h3 style="margin-bottom: 15px;">Generate Reports</h3>
+                        <div style="display: flex; gap: 15px; margin-top: 20px;">
+                            <button class="btn" onclick="generateReport('tickets')" style="width: auto;">
+                                <i class="fas fa-file-excel"></i> Export Tickets
+                            </button>
+                            <button class="btn" onclick="generateReport('products')" style="width: auto;">
+                                <i class="fas fa-file-excel"></i> Export Products
+                            </button>
+                            <button class="btn btn-warning" onclick="generateReport('materials')" style="width: auto;">
+                                <i class="fas fa-file-excel"></i> Export Materials
+                            </button>
+                        </div>
+                        <div id="reportResult" style="margin-top: 20px;"></div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = content;
+        }
+
+        function generateReport(reportType) {
+            showLoading();
+
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    hideLoading();
+
+                    if (response.success) {
+                        const reportResult = document.getElementById('reportResult');
+                        reportResult.innerHTML = `
+                            <div style="padding: 15px; background: #d1fae5; border-radius: 5px; margin-top: 20px;">
+                                <h4 style="color: #065f46; margin-bottom: 10px;">Report Generated Successfully!</h4>
+                                <p style="color: #065f46;">${response.message}</p>
+                                <a href="${response.fileUrl}" target="_blank" class="btn btn-success" style="width: auto; margin-top: 10px;">
+                                    <i class="fas fa-download"></i> Download Report
+                                </a>
+                            </div>
+                        `;
+                    } else {
+                        alert('Error: ' + response.error);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    hideLoading();
+                    alert('Failed to generate report: ' + error.message);
+                })
+                .generateReport(reportType);
+        }
+
+        function loadSettings() {
+            google.script.run
+                .withSuccessHandler(function(config) {
+                    businessConfig = config;
+
+                    const content = `
+                        <div class="table-container">
+                            <div class="table-header">
+                                <h3>Business Settings</h3>
+                            </div>
+                            <div style="padding: 20px;">
+                                <form id="settingsForm">
+                                    <div class="form-group">
+                                        <label>Business Name</label>
+                                        <input type="text" class="form-control" id="businessName" value="${config.BUSINESS_NAME}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Currency</label>
+                                        <select class="form-control" id="currency" required>
+                                            <option value="₹" ${config.CURRENCY === '₹' ? 'selected' : ''}>₹ Indian Rupee</option>
+                                            <option value="$" ${config.CURRENCY === '$' ? 'selected' : ''}>$ US Dollar</option>
+                                            <option value="€" ${config.CURRENCY === '€' ? 'selected' : ''}>€ Euro</option>
+                                            <option value="£" ${config.CURRENCY === '£' ? 'selected' : ''}>£ British Pound</option>
+                                            <option value="¥" ${config.CURRENCY === '¥' ? 'selected' : ''}>¥ Japanese Yen</option>
+                                            <option value="₩" ${config.CURRENCY === '₩' ? 'selected' : ''}>₩ South Korean Won</option>
+                                            <option value="₽" ${config.CURRENCY === '₽' ? 'selected' : ''}>₽ Russian Ruble</option>
+                                            <option value="C$" ${config.CURRENCY === 'C$' ? 'selected' : ''}>C$ Canadian Dollar</option>
+                                            <option value="A$" ${config.CURRENCY === 'A$' ? 'selected' : ''}>A$ Australian Dollar</option>
+                                            <option value="₣" ${config.CURRENCY === '₣' ? 'selected' : ''}>₣ Swiss Franc</option>
+                                            <option value="¥" ${config.CURRENCY === '¥' ? 'selected' : ''}>¥ Chinese Yuan</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Business Logo</label>
+                                        <div class="file-upload">
+                                            <input type="file" id="logoUpload" accept="image/*" onchange="previewLogo(event)">
+                                            <label for="logoUpload" class="file-upload-label">
+                                                <i class="fas fa-cloud-upload-alt"></i> Click to upload logo
+                                            </label>
+                                        </div>
+                                        <div id="logoPreview" class="file-preview">
+                                            ${config.LOGO_URL ? `<img src="${config.LOGO_URL}" alt="Business Logo">` : ''}
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Payment QR Code</label>
+                                        <div class="file-upload">
+                                            <input type="file" id="qrUpload" accept="image/*" onchange="previewQR(event)">
+                                            <label for="qrUpload" class="file-upload-label">
+                                                <i class="fas fa-qrcode"></i> Click to upload QR code
+                                            </label>
+                                        </div>
+                                        <div id="qrPreview" class="file-preview">
+                                            ${config.QR_URL ? `<img src="${config.QR_URL}" alt="Payment QR Code">` : ''}
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Email</label>
+                                        <input type="email" class="form-control" id="email" value="${config.EMAIL}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Phone</label>
+                                        <input type="tel" class="form-control" id="phone" value="${config.PHONE}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Address</label>
+                                        <textarea class="form-control" id="address" rows="3">${config.ADDRESS}</textarea>
+                                    </div>
+                                    <button type="button" class="btn" onclick="saveSettings()">
+                                        <i class="fas fa-save"></i> Save Settings
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    `;
+
+                    document.getElementById('contentArea').innerHTML = content;
+                })
+                .getSystemConfig();
+        }
+
+        function loadPaymentInfo() {
+            google.script.run
+                .withSuccessHandler(function(config) {
+                    const content = `
+                        <div class="table-container">
+                            <div class="table-header">
+                                <h3>Payment Information</h3>
+                            </div>
+                            <div style="padding: 20px;">
+                                <div class="qr-display">
+                                    <h4>Scan to Pay</h4>
+                                    ${config.QR_URL ? `<img src="${config.QR_URL}" alt="Payment QR Code">` : '<p>No QR code available</p>'}
+                                    <p>${config.BUSINESS_NAME || 'Business Name'}</p>
+                                    <p>Thank you for your business!</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    document.getElementById('contentArea').innerHTML = content;
+                })
+                .getSystemConfig();
+        }
+
+        function previewLogo(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('logoPreview');
+
+            if (file) {
+                uploadedLogoFile = file;
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    uploadedLogoUrl = e.target.result;
+                    preview.innerHTML = `<img src="${uploadedLogoUrl}" alt="Business Logo">`;
+                }
+
+                reader.readAsDataURL(file);
+            } else {
+                uploadedLogoFile = null;
+                uploadedLogoUrl = '';
+                preview.innerHTML = businessConfig.LOGO_URL ?
+                    `<img src="${businessConfig.LOGO_URL}" alt="Business Logo">` : '';
+            }
+        }
+
+        function previewQR(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('qrPreview');
+
+            if (file) {
+                uploadedQrFile = file;
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    uploadedQrUrl = e.target.result;
+                    preview.innerHTML = `<img src="${uploadedQrUrl}" alt="Payment QR Code">`;
+                }
+
+                reader.readAsDataURL(file);
+            } else {
+                uploadedQrFile = null;
+                uploadedQrUrl = '';
+                preview.innerHTML = businessConfig.QR_URL ?
+                    `<img src="${businessConfig.QR_URL}" alt="Payment QR Code">` : '';
+            }
+        }
+
+        function saveSettings() {
+            const config = {
+                BUSINESS_NAME: document.getElementById('businessName').value,
+                CURRENCY: document.getElementById('currency').value,
+                EMAIL: document.getElementById('email').value,
+                PHONE: document.getElementById('phone').value,
+                ADDRESS: document.getElementById('address').value,
+                LOGO_URL: businessConfig.LOGO_URL || '', // Keep existing if no new upload
+                QR_URL: businessConfig.QR_URL || '' // Keep existing if no new upload
+            };
+
+            if (!config.BUSINESS_NAME) {
+                alert('Business name is required');
+                return;
+            }
+
+            showLoading();
+
+            // Prepare file objects
+            const logoFile = uploadedLogoFile ? {
+                data: uploadedLogoUrl,
+                name: uploadedLogoFile.name,
+                type: uploadedLogoFile.type
+            } : null;
+
+            const qrFile = uploadedQrFile ? {
+                data: uploadedQrUrl,
+                name: uploadedQrFile.name,
+                type: uploadedQrFile.type
+            } : null;
+
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    hideLoading();
+
+                    if (response.success) {
+                        alert('Settings saved successfully!');
+                        // Update UI
+                        document.getElementById('sidebarBusinessName').textContent = config.BUSINESS_NAME;
+                        document.getElementById('headerBusinessName').textContent = config.BUSINESS_NAME;
+
+                        // FIXED: Update logo and QR code if they were changed
+                        if (logoFile && uploadedLogoUrl) {
+                            const sidebarLogo = document.getElementById('sidebarLogo');
+                            if (sidebarLogo) sidebarLogo.src = uploadedLogoUrl;
+                        }
+
+                         if (qrFile && uploadedQrUrl) {
+                            // Update all QR images on page
+                            const qrImages = document.querySelectorAll('img[alt="Payment QR Code"]');
+                            qrImages.forEach(img => img.src = uploadedQrUrl);
+
+                             // Also update specifically named elements if they exist
+                        }
+
+                        // Reload business config to get the latest URLs
+                        google.script.run
+                            .withSuccessHandler(function(updatedConfig) {
+                                businessConfig = updatedConfig;
+                                // Update logo if it was uploaded
+                                if (updatedConfig.LOGO_URL) {
+                                    const sidebarLogo = document.getElementById('sidebarLogo');
+                                    if (sidebarLogo) sidebarLogo.src = updatedConfig.LOGO_URL;
+                                }
+                                // Update QR if it was uploaded
+                                if (updatedConfig.QR_URL) {
+                                     const qrImages = document.querySelectorAll('img[alt="Payment QR Code"]');
+                                     qrImages.forEach(img => img.src = updatedConfig.QR_URL);
+
+                                     const paymentQr = document.getElementById('paymentQrImage');
+                                     if (paymentQr) paymentQr.src = updatedConfig.QR_URL;
+                                }
+                            })
+                            .getSystemConfig();
+
+                        // Reset file uploads
+                        document.getElementById('logoUpload').value = '';
+                        document.getElementById('qrUpload').value = '';
+                        uploadedLogoFile = null;
+                        uploadedQrFile = null;
+                        uploadedLogoUrl = '';
+                        uploadedQrUrl = '';
+                    } else {
+                        alert('Error: ' + response.error);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    hideLoading();
+                    alert('Failed to save settings: ' + error.message);
+                })
+                .saveSettingsWithFiles(config, logoFile, qrFile);
+        }
+
+        // Utility functions
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('active');
+        }
+
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+
+            // Hide success message if shown
+            const successElement = document.getElementById(elementId.replace('Error', 'Success'));
+            if (successElement) {
+                successElement.style.display = 'none';
+            }
+        }
+
+        function showSuccess(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+
+            // Hide error message if shown
+            const errorElement = document.getElementById(elementId.replace('Success', 'Error'));
+            if (errorElement) {
+                errorElement.style.display = 'none';
+            }
+        }
+
+        function loadBusinessConfig() {
+            google.script.run
+                .withSuccessHandler(function(config) {
+                    businessConfig = config;
+                    // FIXED: Issue 2 - Updated ID reference to match headerBusinessName
+                    document.getElementById('headerBusinessName').textContent = config.BUSINESS_NAME;
+                    document.getElementById('sidebarBusinessName').textContent = config.BUSINESS_NAME;
+
+                    // Update Logos
+                    if (config.LOGO_URL) {
+                        const sidebarLogo = document.getElementById('sidebarLogo');
+                        if (sidebarLogo) sidebarLogo.src = config.LOGO_URL;
+
+                        // Update preview if on settings page
+                        const logoPreview = document.getElementById('logoPreview');
+                        if (logoPreview && !uploadedLogoFile) {
+                             logoPreview.innerHTML = `<img src="${config.LOGO_URL}" alt="Business Logo" style="max-width: 100%; max-height: 200px;">`;
+                        }
+                    }
+
+                    // Update QR
+                     if (config.QR_URL) {
+                        // Update preview if on settings page
+                        const qrPreview = document.getElementById('qrPreview');
+                        if (qrPreview && !uploadedQrFile) {
+                             qrPreview.innerHTML = `<img src="${config.QR_URL}" alt="Payment QR Code" style="max-width: 200px; max-height: 200px;">`;
+                        }
+                    }
+                })
+                .getSystemConfig();
+        }
+
+        function testAppConnection() {
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    console.log('Connection test:', response);
+                    if (!response.success) {
+                        alert('Connection error: ' + response.message);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Connection failed:', error);
+                    alert('Failed to connect to the application. Please check your internet connection.');
+                })
+                .testConnection();
+        }
+
+        function getPriorityClass(priority) {
+            switch(priority) {
+                case 'Critical': return 'badge-danger';
+                case 'High': return 'badge-warning';
+                case 'Medium': return 'badge-info';
+                case 'Low': return 'badge-success';
+                default: return 'badge';
+            }
+        }
+
+        function getStatusClass(status) {
+            switch(status) {
+                case 'New': return 'badge-info';
+                case 'Open': return 'badge-warning';
+                case 'In Process': return 'badge-primary';
+                case 'In Progress': return 'badge-primary';
+                case 'Resolved': return 'badge-success';
+                case 'Closed': return 'badge';
+                default: return 'badge';
+            }
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString();
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function viewTicket(button) {
+            const ticketId = button.getAttribute('data-id');
+            showTicketDetails(ticketId);
+        }
+
+        // Helper function to safely view ticket
+        function viewTicketDirect(ticketId) {
+            console.log('Viewing ticket:', ticketId);
+            showTicketDetails(ticketId);
+        }
+
+        // Helper function for user to view ticket
+        function userViewTicket(ticketId) {
+            console.log('User viewing ticket:', ticketId);
+            showTicketDetails(ticketId);
+        }
+
+        // Helper function for user to delete ticket
+        function userDeleteTicket(ticketId) {
+            if (confirm('Are you sure you want to delete this ticket? This action cannot be undone.')) {
+                showLoading();
+
+                google.script.run
+                    .withSuccessHandler(function(response) {
+                        hideLoading();
+
+                        if (response.success) {
+                            alert('Ticket deleted successfully!');
+                            loadMyTickets();
+                        } else {
+                            alert('Error: ' + response.error);
+                        }
+                    })
+                    .withFailureHandler(function(error) {
+                        hideLoading();
+                        alert('Failed to delete ticket: ' + error.message);
+                    })
+                    .deleteTicket(ticketId, currentUser.userId);
+            }
+        }
+
+        // Optional: Click on row to view ticket
+        function viewTicketRow(row) {
+            const ticketId = row.cells[0].textContent.trim();
+            console.log('Row clicked, ticket:', ticketId);
+            showTicketDetails(ticketId);
+        }
+
+        function deleteTicketBtn(button) {
+            const ticketId = button.getAttribute('data-id');
+            deleteTicket(ticketId);
+        }
+
+        // Modal functions
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Close modal when clicking outside of it
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+    <!-- Ticket Details Modal -->
+    <div id="ticketModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Ticket Details</h2>
+                <span class="close" onclick="closeModal('ticketModal')">&times;</span>
+            </div>
+            <div id="modalContent">
+                <!-- Content will be loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
