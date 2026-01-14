@@ -530,7 +530,6 @@ function createTicket(ticketData) {
   }
 }
 
-
 function getUserTickets(userId) {
   try {
     if (!userId) {
@@ -623,6 +622,77 @@ function getAllTickets() {
   }
 }
 
+function getFilteredTickets(startDate, endDate, status) {
+  try {
+    const ss = SpreadsheetApp.openById(CONFIG.SHEET_ID);
+    const ticketsSheet = ss.getSheetByName(SHEET_NAMES.TICKETS);
+    const usersSheet = ss.getSheetByName(SHEET_NAMES.USERS);
+
+    // Get all data
+    const ticketsData = ticketsSheet.getDataRange().getValues();
+    const usersData = usersSheet.getDataRange().getValues();
+
+    // Create user map
+    const userMap = {};
+    for (let i = 1; i < usersData.length; i++) {
+      const row = usersData[i];
+      userMap[row[0]] = {
+        fullName: row[3], // Full Name
+        location: row[12] // Location
+      };
+    }
+
+    const filteredTickets = [];
+
+    // Parse dates
+    const start = startDate ? new Date(startDate) : null;
+    const end = endDate ? new Date(endDate) : null;
+    if (end) end.setHours(23, 59, 59, 999);
+
+    for (let i = 1; i < ticketsData.length; i++) {
+      const row = ticketsData[i];
+
+      // Apply filters
+      let match = true;
+
+      // Date filter
+      if (start || end) {
+        const ticketDate = new Date(row[8]); // Created Date
+        if (start && ticketDate < start) match = false;
+        if (end && ticketDate > end) match = false;
+      }
+
+      // Status filter
+      if (status && row[7] !== status) match = false;
+
+      if (match) {
+        const userId = row[1];
+        const userDetails = userMap[userId] || {};
+
+        filteredTickets.push({
+          ticketId: row[0],
+          userId: userId,
+          userFullName: userDetails.fullName || 'Unknown',
+          userLocation: userDetails.location || 'N/A',
+          subject: row[4],
+          priority: row[6],
+          status: row[7],
+          createdDate: row[8]
+        });
+      }
+    }
+
+    // Sort by date (newest first)
+    filteredTickets.sort((a, b) => new Date(b.createdDate) - new Date(a.createdDate));
+
+    return filteredTickets;
+
+  } catch (error) {
+    Logger.log('Get filtered tickets error: ' + error.toString());
+    return [];
+  }
+}
+
 function getAllTicketsWithMaterialStatus() {
   try {
     const ss = SpreadsheetApp.openById(CONFIG.SHEET_ID);
@@ -661,7 +731,70 @@ function getAllTicketsWithMaterialStatus() {
   }
 }
 
+function getUserTicketsWithDetails(userId) {
+  try {
+    if (!userId) {
+      Logger.log('Get user tickets with details: No userId provided');
+      return [];
+    }
 
+    const ss = SpreadsheetApp.openById(CONFIG.SHEET_ID);
+    const ticketsSheet = ss.getSheetByName(SHEET_NAMES.TICKETS);
+    const productsSheet = ss.getSheetByName(SHEET_NAMES.PRODUCTS);
+
+    const ticketsData = ticketsSheet.getDataRange().getValues();
+    const productsData = productsSheet.getDataRange().getValues();
+
+    // Create product map for quick lookup
+    const productMap = {};
+    for (let i = 1; i < productsData.length; i++) {
+      const row = productsData[i];
+      productMap[row[0]] = {
+        productName: row[1],
+        productCode: row[2],
+        rate: row[3]
+      };
+    }
+
+    const userTickets = [];
+    const normalizedUserId = String(userId).trim();
+
+    for (let i = 1; i < ticketsData.length; i++) {
+      const row = ticketsData[i];
+      const rowUserId = String(row[1]).trim();
+
+      if (rowUserId === normalizedUserId) {
+        const productId = row[2];
+        const productDetails = productMap[productId] || {};
+
+        userTickets.push({
+          ticketId: row[0],
+          userId: row[1],
+          productId: productId,
+          productName: productDetails.productName || 'Unknown',
+          rate: row[3] || productDetails.rate || 0,
+          subject: row[4],
+          description: row[5],
+          priority: row[6],
+          status: row[7],
+          createdDate: row[8],
+          updatedDate: row[9],
+          closedDate: row[10],
+          category: row[16],
+          suitableDate: row[18],
+          suitableTime: row[19]
+        });
+      }
+    }
+
+    Logger.log(`Found ${userTickets.length} tickets for user ${normalizedUserId}`);
+    return userTickets;
+
+  } catch (error) {
+    Logger.log('Get user tickets with details error: ' + error.toString());
+    return [];
+  }
+}
 
 function updateTicketStatus(ticketId, newStatus, remark, sendEmail) {
   try {
@@ -1430,6 +1563,9 @@ function updateBusinessConfig(configData) {
   return updateSystemConfig(configData);
 }
 
+// =====================================================================
+// FIXED: Enhanced file upload function
+// =====================================================================
 function uploadFile(fileData, fileName, fileType) {
   try {
     Logger.log('Upload file called: ' + fileName);
@@ -1478,6 +1614,9 @@ function uploadFile(fileData, fileName, fileType) {
   }
 }
 
+// =====================================================================
+// FIXED: saveSettingsWithFiles function
+// =====================================================================
 function saveSettingsWithFiles(configData, logoFile, qrFile) {
   try {
     Logger.log('saveSettingsWithFiles called');
@@ -1490,11 +1629,16 @@ function saveSettingsWithFiles(configData, logoFile, qrFile) {
       Logger.log('Uploading logo file...');
       try {
         const logoResult = uploadFile(logoFile.data, logoFile.name, logoFile.type);
-        logoUrl = logoResult.fileUrl;
-        Logger.log('Logo uploaded: ' + logoUrl);
+        if (logoResult.success) {
+          logoUrl = logoResult.fileUrl;
+          Logger.log('Logo uploaded: ' + logoUrl);
+        }
       } catch (logoError) {
         Logger.log('Logo upload failed: ' + logoError.message);
-        return { success: false, error: 'Failed to upload logo: ' + logoError.message };
+        return {
+          success: false,
+          error: 'Failed to upload logo: ' + logoError.message
+        };
       }
     }
 
@@ -1503,11 +1647,16 @@ function saveSettingsWithFiles(configData, logoFile, qrFile) {
       Logger.log('Uploading QR file...');
       try {
         const qrResult = uploadFile(qrFile.data, qrFile.name, qrFile.type);
-        qrUrl = qrResult.fileUrl;
-        Logger.log('QR uploaded: ' + qrUrl);
+        if (qrResult.success) {
+          qrUrl = qrResult.fileUrl;
+          Logger.log('QR uploaded: ' + qrUrl);
+        }
       } catch (qrError) {
         Logger.log('QR upload failed: ' + qrError.message);
-        return { success: false, error: 'Failed to upload QR code: ' + qrError.message };
+        return {
+          success: false,
+          error: 'Failed to upload QR code: ' + qrError.message
+        };
       }
     }
 
@@ -1577,9 +1726,6 @@ function getTicketById(ticketId) {
     return null;
   }
 }
-
-
-
 
 // =====================================================================
 // DASHBOARD AND REPORTS FUNCTIONS
@@ -2088,4 +2234,4 @@ function deployWebApp() {
     Logger.log('Deploy web app error: ' + error.toString());
     return null;
   }
-}}
+}
